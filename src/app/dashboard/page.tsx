@@ -2,6 +2,7 @@ import { currentUser, auth } from '@clerk/nextjs/server'
 import { createServerClient } from '@/lib/supabase/server'
 import NoteForm from './_components/NoteForm'
 import NoteList from './_components/NoteList'
+import YoutubeForm from './_components/YoutubeForm'
 import type { Note } from '@/types/note'
 
 export default async function DashboardPage() {
@@ -30,6 +31,7 @@ export default async function DashboardPage() {
       </h1>
       <p className="text-gray-500 mb-6">Добро пожаловать в MindForge.</p>
 
+      <YoutubeForm />
       <NoteForm />
 
       <h2 className="text-xl font-semibold mb-3">
