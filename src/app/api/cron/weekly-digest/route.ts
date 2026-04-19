@@ -33,15 +33,17 @@ export async function GET(request: NextRequest) {
 
   for (const { chat_id, user_id } of telegramUsers) {
     try {
-      // 2. Заметки старше 7 дней
+      // 2. Заметки: в тесте — все, в prod — старше 7 дней
+      const isTest = new URL(request.url).searchParams.get('test') === 'true'
       const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()
-      const { data: notes } = await supabase
+      let query = supabase
         .from('notes')
         .select('content, type, tags, created_at')
         .eq('user_id', user_id)
-        .lt('created_at', sevenDaysAgo)
         .order('created_at', { ascending: false })
         .limit(20)
+      if (!isTest) query = query.lt('created_at', sevenDaysAgo)
+      const { data: notes } = await query
 
       if (!notes || notes.length === 0) continue
 
