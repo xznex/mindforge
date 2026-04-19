@@ -1,5 +1,6 @@
 import { currentUser, auth } from '@clerk/nextjs/server'
 import { createServerClient } from '@/lib/supabase/server'
+import Link from 'next/link'
 import NoteForm from './_components/NoteForm'
 import NoteList from './_components/NoteList'
 import YoutubeForm from './_components/YoutubeForm'
@@ -29,7 +30,14 @@ export default async function DashboardPage() {
       <h1 className="text-2xl font-bold mb-2">
         Привет, {user?.firstName}!
       </h1>
-      <p className="text-gray-500 mb-6">Добро пожаловать в MindForge.</p>
+      <p className="text-gray-500 mb-4">Добро пожаловать в MindForge.</p>
+
+      <Link
+        href="/dashboard/chat"
+        className="inline-block mb-6 bg-blue-600 text-white rounded-lg px-4 py-2 hover:bg-blue-700 transition-colors text-sm"
+      >
+        Чат с базой знаний →
+      </Link>
 
       <YoutubeForm />
       <NoteForm />

@@ -3,6 +3,7 @@
 import { auth } from '@clerk/nextjs/server'
 import { revalidatePath } from 'next/cache'
 import { createServerClient } from '@/lib/supabase/server'
+import { getEmbedding } from '@/lib/embeddings'
 
 export async function saveYoutubeNote(url: string, summary: string, tags: string[]) {
   const { userId } = await auth()
@@ -11,6 +12,13 @@ export async function saveYoutubeNote(url: string, summary: string, tags: string
   if (!summary.trim()) throw new Error('Саммари не может быть пустым')
 
   const content = `YouTube: ${url}\n\n${summary.trim()}`
+
+  let embedding: number[] | null = null
+  try {
+    embedding = await getEmbedding(summary.trim())
+  } catch {
+    // embedding не критичен — сохраняем заметку без него
+  }
 
   const supabase = createServerClient()
 
@@ -21,6 +29,7 @@ export async function saveYoutubeNote(url: string, summary: string, tags: string
       content,
       type: 'youtube',
       tags,
+      embedding,
     })
 
   if (error) throw new Error('Ошибка при сохранении: ' + error.message)
