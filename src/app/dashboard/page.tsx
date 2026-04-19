@@ -4,6 +4,8 @@ import Link from 'next/link'
 import NoteForm from './_components/NoteForm'
 import NoteList from './_components/NoteList'
 import YoutubeForm from './_components/YoutubeForm'
+import TelegramConnect from './_components/TelegramConnect'
+import { getTelegramConnectionStatus } from '@/app/actions/telegram'
 import type { Note } from '@/types/note'
 
 export default async function DashboardPage() {
@@ -25,6 +27,8 @@ export default async function DashboardPage() {
     }
   }
 
+  const isConnectedToTelegram = userId ? await getTelegramConnectionStatus() : false
+
   return (
     <div className="max-w-2xl mx-auto p-8">
       <h1 className="text-2xl font-bold mb-2">
@@ -39,6 +43,7 @@ export default async function DashboardPage() {
         Чат с базой знаний →
       </Link>
 
+      <TelegramConnect isConnected={isConnectedToTelegram} />
       <YoutubeForm />
       <NoteForm />
 
