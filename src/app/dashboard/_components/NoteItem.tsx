@@ -1,7 +1,9 @@
 'use client'
 
 import { useState, useActionState } from 'react'
+import { toast } from 'sonner'
 import { updateNote, deleteNote } from '@/app/actions/notes'
+import { extractVideoId } from '@/lib/youtube'
 import type { Note } from '@/types/note'
 
 export default function NoteItem({ note }: { note: Note }) {
@@ -12,6 +14,7 @@ export default function NoteItem({ note }: { note: Note }) {
       try {
         await updateNote(note.id, formData)
         setIsEditing(false)
+        toast.success('Изменения сохранены')
         return { error: null }
       } catch (e) {
         return { error: (e as Error).message }
@@ -24,6 +27,7 @@ export default function NoteItem({ note }: { note: Note }) {
     async (_prev: { error: string | null }, _formData: FormData) => {
       try {
         await deleteNote(note.id)
+        toast.success('Заметка удалена')
         return { error: null }
       } catch (e) {
         return { error: (e as Error).message }
@@ -36,6 +40,14 @@ export default function NoteItem({ note }: { note: Note }) {
     day: '2-digit', month: '2-digit', year: 'numeric',
     hour: '2-digit', minute: '2-digit',
   })
+
+  const youtubeUrl = note.type === 'youtube'
+    ? note.content.match(/^YouTube: (\S+)/)?.[1] ?? null
+    : null
+  const videoId = youtubeUrl ? extractVideoId(youtubeUrl) : null
+  const displayContent = note.type === 'youtube'
+    ? note.content.replace(/^YouTube: \S+\n\n/, '')
+    : note.content
 
   if (isEditing) {
     return (
@@ -81,7 +93,16 @@ export default function NoteItem({ note }: { note: Note }) {
 
   return (
     <li className="border border-gray-200 rounded p-3 flex flex-col gap-1">
-      <p className="whitespace-pre-wrap">{note.content}</p>
+      {videoId && youtubeUrl && (
+        <a href={youtubeUrl} target="_blank" rel="noopener noreferrer" className="block mb-1">
+          <img
+            src={`https://img.youtube.com/vi/${videoId}/hqdefault.jpg`}
+            alt="YouTube preview"
+            className="rounded w-full max-h-40 object-cover"
+          />
+        </a>
+      )}
+      <p className="whitespace-pre-wrap">{displayContent}</p>
       {note.tags.length > 0 && (
         <div className="flex flex-wrap gap-1">
           {note.tags.map(tag => (

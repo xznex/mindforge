@@ -1,7 +1,9 @@
 'use client'
 
 import { useState } from 'react'
+import { toast } from 'sonner'
 import { saveYoutubeNote } from '@/app/actions/youtube'
+import { extractVideoId } from '@/lib/youtube'
 
 type Status = 'idle' | 'streaming' | 'done' | 'saving'
 
@@ -11,6 +13,8 @@ export default function YoutubeForm() {
   const [summary, setSummary] = useState('')
   const [tags, setTags] = useState('')
   const [error, setError] = useState<string | null>(null)
+
+  const videoId = url ? extractVideoId(url) : null
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -52,7 +56,6 @@ export default function YoutubeForm() {
         setSummary(accumulated)
       }
 
-      // Парсим теги из конца текста
       const parts = accumulated.split(/ТЕГИ:\s*/i)
       const cleanSummary = parts[0].trim()
       const rawTags = parts[1] ?? ''
@@ -79,6 +82,7 @@ export default function YoutubeForm() {
         .map(t => t.trim())
         .filter(Boolean)
       await saveYoutubeNote(url, summary, tagArray)
+      toast.success('YouTube заметка сохранена')
       setUrl('')
       setSummary('')
       setTags('')
@@ -117,6 +121,14 @@ export default function YoutubeForm() {
 
       {error && (
         <p className="text-red-600 text-sm bg-red-100 rounded p-2">{error}</p>
+      )}
+
+      {status !== 'idle' && videoId && (
+        <img
+          src={`https://img.youtube.com/vi/${videoId}/hqdefault.jpg`}
+          alt="YouTube preview"
+          className="rounded w-full max-h-32 object-cover"
+        />
       )}
 
       {(status === 'streaming' || status === 'done' || status === 'saving') && summary && (

@@ -2,7 +2,7 @@ import { currentUser, auth } from '@clerk/nextjs/server'
 import { createServerClient } from '@/lib/supabase/server'
 import Link from 'next/link'
 import NoteForm from './_components/NoteForm'
-import NoteList from './_components/NoteList'
+import NoteListWithFilter from './_components/NoteListWithFilter'
 import YoutubeForm from './_components/YoutubeForm'
 import TelegramConnect from './_components/TelegramConnect'
 import { getTelegramConnectionStatus } from '@/app/actions/telegram'
@@ -50,7 +50,7 @@ export default async function DashboardPage() {
       <h2 className="text-xl font-semibold mb-3">
         Мои заметки ({notes.length})
       </h2>
-      <NoteList notes={notes} />
+      <NoteListWithFilter notes={notes} />
     </div>
   )
 }

@@ -1,6 +1,7 @@
 'use client'
 
 import { useActionState } from 'react'
+import { toast } from 'sonner'
 import { createNote } from '@/app/actions/notes'
 
 const initialState = { error: null as string | null }
@@ -10,6 +11,7 @@ export default function NoteForm() {
     async (_prev: typeof initialState, formData: FormData) => {
       try {
         await createNote(formData)
+        toast.success('Заметка сохранена')
         return { error: null }
       } catch (e) {
         return { error: (e as Error).message }
